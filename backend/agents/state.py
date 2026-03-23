@@ -4,7 +4,7 @@ LangGraph状态定义
 """
 
 from typing import TypedDict, List, Optional, Dict, Any
-from langchain.schema import Document
+from langchain_core.documents import Document
 
 
 class AgentState(TypedDict):

@@ -5,7 +5,7 @@ ChromaDB封装和管理
 
 from typing import List, Optional, Dict, Any
 from langchain_community.vectorstores import Chroma
-from langchain.schema import Document
+from langchain_core.documents import Document
 import chromadb
 from chromadb.config import Settings as ChromaSettings
 import logging

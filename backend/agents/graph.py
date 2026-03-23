@@ -6,7 +6,10 @@ LangGraph工作流定义
 import logging
 from typing import Literal
 from langgraph.graph import StateGraph, END
-from langgraph.checkpoint.sqlite import SqliteSaver
+try:
+    from langgraph.checkpoint.sqlite import SqliteSaver
+except ImportError:
+    from langgraph_checkpoint_sqlite import SqliteSaver
 
 from .state import AgentState, create_initial_state
 from .nodes import (
@@ -181,12 +184,12 @@ def create_full_workflow() -> StateGraph:
     return workflow
 
 
-# 创建持久化检查点
-checkpointer = SqliteSaver.from_conn_string("./data/state.db")
+# 创建持久化检查点（暂时禁用以简化启动）
+# checkpointer = SqliteSaver.from_conn_string("./data/state.db")
 
-# 编译工作流
-indexing_graph = create_indexing_workflow().compile(checkpointer=checkpointer)
-qa_graph = create_qa_workflow().compile(checkpointer=checkpointer)
-full_graph = create_full_workflow().compile(checkpointer=checkpointer)
+# 编译工作流（不使用checkpointer）
+indexing_graph = create_indexing_workflow().compile()
+qa_graph = create_qa_workflow().compile()
+full_graph = create_full_workflow().compile()
 
 logger.info("所有工作流编译完成")

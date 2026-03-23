@@ -5,7 +5,7 @@ LangGraph节点实现
 
 import logging
 from typing import Dict, Any
-from langchain.schema import Document
+from langchain_core.documents import Document
 
 from tools import arxiv_crawler, pdf_extractor
 from rag import text_splitter, vectorstore
