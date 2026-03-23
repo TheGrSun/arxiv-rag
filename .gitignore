@@ -47,6 +47,10 @@ node_modules/
 .next/
 out/
 .turbo/
+.npm-cache/
+
+# Next.js
+next-env.d.ts
 
 # 系统文件
 .DS_Store
