@@ -36,8 +36,8 @@ class Settings(BaseSettings):
     pdf_storage_dir: str = "./papers"
 
     # 文本分块配置
-    chunk_size: int = 1000
-    chunk_overlap: int = 200
+    chunk_size: int = 400
+    chunk_overlap: int = 80
 
     # API配置
     api_host: str = "127.0.0.1"

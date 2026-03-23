@@ -7,11 +7,11 @@ import logging
 import time
 from fastapi import APIRouter, HTTPException
 from pathlib import Path
+from langchain_core.documents import Document
 
 from api.models import IndexRequest, IndexResponse, PaperDetail
-from agents import indexing_graph, create_initial_state
-from tools import arxiv_crawler
-from rag import vectorstore
+from tools import arxiv_crawler, pdf_extractor
+from rag import vectorstore, text_splitter
 
 logger = logging.getLogger(__name__)
 
@@ -34,30 +34,51 @@ async def index_paper(request: IndexRequest):
     try:
         start_time = time.time()
 
-        # 创建初始状态
-        initial_state = create_initial_state(query="", max_results=1)
-        initial_state["selected_paper_id"] = request.arxiv_id
-
-        # 获取论文元数据
+        # 1. 获取论文元数据
         metadata = arxiv_crawler.get_paper_metadata(request.arxiv_id)
         if not metadata:
             raise HTTPException(status_code=404, detail=f"论文不存在: {request.arxiv_id}")
 
-        initial_state["papers"] = [metadata]
+        # 2. 下载PDF
+        pdf_path = arxiv_crawler.download_pdf(request.arxiv_id)
+        if not pdf_path:
+            raise HTTPException(status_code=500, detail=f"PDF下载失败: {request.arxiv_id}")
 
-        # 执行索引工作流
-        result = indexing_graph.invoke(initial_state)
+        # 3. 提取文本
+        text = pdf_extractor.extract_text(pdf_path)
+        if not text:
+            raise HTTPException(status_code=500, detail=f"文本提取失败: {request.arxiv_id}")
 
-        # 检查是否有错误
-        if result.get("error"):
-            raise HTTPException(status_code=500, detail=result["error"])
+        # 4. 分块
+        chunks = text_splitter.split_text(text)
+
+        # 5. 创建文档对象
+        documents = []
+        for i, chunk in enumerate(chunks):
+            doc = Document(
+                page_content=chunk,
+                metadata={
+                    "arxiv_id": request.arxiv_id,
+                    "chunk_index": i,
+                    "title": metadata.get("title", ""),
+                    "authors": ", ".join(metadata.get("authors", [])),
+                    "published": metadata.get("published", ""),
+                },
+            )
+            documents.append(doc)
+
+        # 6. 向量化存储（分批处理，每批最多32个）
+        batch_size = 32
+        for i in range(0, len(documents), batch_size):
+            batch = documents[i:i + batch_size]
+            vectorstore.add_documents(batch)
 
         time_taken = time.time() - start_time
 
         return IndexResponse(
             status="success",
             arxiv_id=request.arxiv_id,
-            chunks_indexed=result.get("num_chunks", 0),
+            chunks_indexed=len(documents),
             time_taken=round(time_taken, 2),
         )
 
