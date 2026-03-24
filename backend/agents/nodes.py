@@ -245,8 +245,8 @@ def retrieve_node(state: AgentState) -> Dict[str, Any]:
         # 使用MMR检索以获得多样性
         retrieved_docs = vectorstore.max_marginal_relevance_search(
             query=question,
-            k=4,
-            fetch_k=10,
+            k=8,
+            fetch_k=40,
             lambda_mult=0.5,
         )
 

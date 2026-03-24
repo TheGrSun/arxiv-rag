@@ -177,8 +177,8 @@ arxiv-rag-agent/
 | 配置项 | 说明 | 默认值 |
 |--------|------|--------|
 | SILICONFLOW_API_KEY | 硅基流动API密钥 | 必填 |
-| LLM_MODEL | LLM模型 | Qwen/Qwen2.5-7B-Instruct |
-| EMBEDDING_MODEL | Embedding模型 | BAAI/bge-large-zh-v1.5 |
+| LLM_MODEL | LLM模型 | Qwen/Qwen3.5-397B-A17B |
+| EMBEDDING_MODEL | Embedding模型 | Qwen/Qwen3-Embedding-8B |
 | CHUNK_SIZE | 文本分块大小 | 1000 |
 | API_PORT | API端口 | 8001 |
 

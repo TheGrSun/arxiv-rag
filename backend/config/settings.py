@@ -23,8 +23,8 @@ class Settings(BaseSettings):
     siliconflow_base_url: str = "https://api.siliconflow.cn/v1"
 
     # 模型配置
-    llm_model: str = "Qwen/Qwen2.5-7B-Instruct"
-    embedding_model: str = "BAAI/bge-large-zh-v1.5"
+    llm_model: str = "Qwen/Qwen3.5-397B-A17B"
+    embedding_model: str = "Qwen/Qwen3-Embedding-8B"
     llm_temperature: float = 0.7
     llm_max_tokens: int = 2000
 
@@ -36,8 +36,8 @@ class Settings(BaseSettings):
     pdf_storage_dir: str = "./papers"
 
     # 文本分块配置
-    chunk_size: int = 400
-    chunk_overlap: int = 80
+    chunk_size: int = 3000
+    chunk_overlap: int = 500
 
     # API配置
     api_host: str = "127.0.0.1"
