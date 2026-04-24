@@ -39,9 +39,9 @@ def main():
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
 
+    run_bat = BACKEND / "run.bat"
     subprocess.Popen(
-        [str(PYTHON), "-m", "uvicorn", "api.main:app",
-         "--host", "127.0.0.1", "--port", "8001", "--reload"],
+        ["cmd", "/k", str(run_bat)],
         cwd=str(BACKEND),
         env=env,
         creationflags=subprocess.CREATE_NEW_CONSOLE,

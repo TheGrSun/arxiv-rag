@@ -9,7 +9,6 @@ ROOT = Path(__file__).parent
 BACKEND = ROOT / "backend"
 VENV = BACKEND / "venv"
 PYTHON = VENV / "Scripts" / "python.exe"
-PIP = VENV / "Scripts" / "pip.exe"
 REQUIREMENTS = BACKEND / "requirements.txt"
 ENV_FILE = BACKEND / ".env"
 ENV_EXAMPLE = BACKEND / ".env.example"
@@ -51,7 +50,19 @@ def main():
     # 2. Create venv
     print("\n[2/4] Creating virtual environment...")
     if VENV.exists():
-        print("       venv already exists, skipping")
+        # Verify venv is functional (may be broken if copied from another machine)
+        test = subprocess.run(
+            [str(PYTHON), "-c", "import sys; print(sys.executable)"],
+            capture_output=True, text=True
+        )
+        if test.returncode != 0:
+            print("       Existing venv is broken (wrong path). Recreating...")
+            import shutil
+            shutil.rmtree(str(VENV))
+            run([sys.executable, "-m", "venv", str(VENV)])
+            print("       venv recreated")
+        else:
+            print("       venv already exists, skipping")
     else:
         run([sys.executable, "-m", "venv", str(VENV)])
         print("       venv created")
@@ -74,7 +85,8 @@ def main():
 
     env = os.environ.copy()
     env["PYTHONUTF8"] = "1"
-    run([str(PIP), "install", "-r", str(REQUIREMENTS)], env=env)
+    # Use "python -m pip" instead of pip.exe to avoid hardcoded path issues
+    run([str(PYTHON), "-m", "pip", "install", "-r", str(REQUIREMENTS)], env=env)
     print("       Dependencies installed")
 
     # 4. Create dirs and check .env

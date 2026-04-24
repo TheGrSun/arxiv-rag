@@ -61,3 +61,6 @@ desktop.ini
 chroma.sqlite3
 chroma.sqlite3-shm
 chroma.sqlite3-wal
+backend/qa_2.txt
+backend/qa_3.txt
+backend/qa_result.txt
