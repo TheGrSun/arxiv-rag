@@ -64,3 +64,4 @@ chroma.sqlite3-wal
 backend/qa_2.txt
 backend/qa_3.txt
 backend/qa_result.txt
+.claude/
